@@ -1,0 +1,253 @@
+{% extends 'base/base.html' %}
+{% block title %}Modifier l'évaluation{% endblock %}
+{% block page_title %}Modifier l'évaluation {{ evaluation.evaluation_year }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .formset-row { position: relative; }
+  .formset-row .delete-row { position: absolute; top: .5rem; right: .5rem; }
+  .category-badge { font-size: .7rem; font-weight: 600; text-transform: uppercase; }
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="post" id="eval-form">
+{% csrf_token %}
+
+<!-- Nav tabs -->
+<ul class="nav nav-pills mb-4" id="editTabs">
+  <li class="nav-item">
+    <a class="nav-link active" data-bs-toggle="pill" href="#tab-general">
+      <i class="bi bi-info-circle me-1"></i>Général
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" data-bs-toggle="pill" href="#tab-targets">
+      <i class="bi bi-target me-1"></i>Indicateurs T&R
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" data-bs-toggle="pill" href="#tab-goals">
+      <i class="bi bi-list-check me-1"></i>Objectifs SMART
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" data-bs-toggle="pill" href="#tab-learning">
+      <i class="bi bi-mortarboard me-1"></i>Plan de développement
+    </a>
+  </li>
+</ul>
+
+<div class="tab-content">
+  <!-- Général -->
+  <div class="tab-pane fade show active" id="tab-general">
+    <div class="card">
+      <div class="card-header py-3 px-4"><i class="bi bi-info-circle me-2 text-primary"></i>Informations générales</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label fw-600">Année d'évaluation</label>
+            {{ form.evaluation_year }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-600">Début de période</label>
+            {{ form.period_start }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-600">Fin de période</label>
+            {{ form.period_end }}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-600">Commentaires de l'employé</label>
+            {{ form.employee_comments }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicateurs T&R -->
+  <div class="tab-pane fade" id="tab-targets">
+    <div class="card">
+      <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-target me-2 text-danger"></i>Indicateurs Business (Targets & Results)</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="add-target">
+          <i class="bi bi-plus-lg me-1"></i>Ajouter
+        </button>
+      </div>
+      <div class="card-body">
+        {{ target_formset.management_form }}
+        <div id="targets-container">
+          {% for tf in target_formset %}
+          <div class="formset-row" id="target-{{ forloop.counter0 }}">
+            {% for hidden in tf.hidden_fields %}{{ hidden }}{% endfor %}
+            <div class="row g-2 align-items-end">
+              <div class="col-md-5">
+                <label class="form-label" style="font-size:.8rem;">Indicateur</label>
+                {{ tf.name }}
+              </div>
+              <div class="col-md-2">
+                <label class="form-label" style="font-size:.8rem;">Cible</label>
+                {{ tf.target_value }}
+              </div>
+              <div class="col-md-2">
+                <label class="form-label" style="font-size:.8rem;">Réalisé</label>
+                {{ tf.actual_value }}
+              </div>
+              <div class="col-md-2">
+                <label class="form-label" style="font-size:.8rem;">Unité</label>
+                {{ tf.unit }}
+              </div>
+              <div class="col-md-1">
+                <label class="form-label text-danger" style="font-size:.8rem;">Suppr.</label>
+                {{ tf.DELETE }}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Objectifs SMART -->
+  <div class="tab-pane fade" id="tab-goals">
+    <div class="card">
+      <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-list-check me-2 text-primary"></i>Objectifs SMART</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="add-goal">
+          <i class="bi bi-plus-lg me-1"></i>Ajouter un objectif
+        </button>
+      </div>
+      <div class="card-body">
+        {{ goal_formset.management_form }}
+        <div id="goals-container">
+          {% for gf in goal_formset %}
+          <div class="formset-row mb-3">
+            {% for hidden in gf.hidden_fields %}{{ hidden }}{% endfor %}
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label fw-600" style="font-size:.8rem;">Catégorie</label>
+                {{ gf.category }}
+              </div>
+              <div class="col-md-7">
+                <label class="form-label fw-600" style="font-size:.8rem;">Description (objectif SMART)</label>
+                {{ gf.description }}
+              </div>
+              <div class="col-md-2">
+                <label class="form-label fw-600" style="font-size:.8rem;">Poids (%)</label>
+                {{ gf.weight }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-600" style="font-size:.8rem;">Indicateur de mesure</label>
+                {{ gf.measurement }}
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-600" style="font-size:.8rem;">Valeur cible</label>
+                {{ gf.target_value }}
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-600" style="font-size:.8rem;">Score (%)</label>
+                {{ gf.achievement_score }}
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" style="font-size:.8rem;color:#64748b;">Avancement T1</label>
+                {{ gf.progress_q1 }}
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" style="font-size:.8rem;color:#64748b;">Avancement T2</label>
+                {{ gf.progress_q2 }}
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" style="font-size:.8rem;color:#64748b;">Avancement T3</label>
+                {{ gf.progress_q3 }}
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" style="font-size:.8rem;color:#166534;">Résultat final</label>
+                {{ gf.final_status }}
+              </div>
+              <div class="col-12 text-end">
+                <label class="form-label text-danger me-2" style="font-size:.8rem;">Supprimer</label>
+                {{ gf.DELETE }}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan de développement -->
+  <div class="tab-pane fade" id="tab-learning">
+    <div class="card">
+      <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-mortarboard me-2 text-info"></i>Plan de développement & formation</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="add-learning">
+          <i class="bi bi-plus-lg me-1"></i>Ajouter
+        </button>
+      </div>
+      <div class="card-body">
+        {{ learning_formset.management_form }}
+        <div id="learning-container">
+          {% for lf in learning_formset %}
+          <div class="formset-row mb-3">
+            {% for hidden in lf.hidden_fields %}{{ hidden }}{% endfor %}
+            <div class="row g-2">
+              <div class="col-md-4">
+                <label class="form-label fw-600" style="font-size:.8rem;">Besoin de formation</label>
+                {{ lf.requirement }}
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" style="font-size:.8rem;">Source</label>
+                {{ lf.source }}
+              </div>
+              <div class="col-md-2">
+                <label class="form-label" style="font-size:.8rem;">Date cible</label>
+                {{ lf.target_date }}
+              </div>
+              <div class="col-md-2">
+                <label class="form-label" style="font-size:.8rem;">Statut</label>
+                {{ lf.status }}
+              </div>
+              <div class="col-md-1 d-flex align-items-end">
+                {{ lf.DELETE }}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex gap-2 mt-4">
+  <button type="submit" class="btn btn-primary px-4 fw-600">
+    <i class="bi bi-save me-2"></i>Sauvegarder
+  </button>
+  <a href="{% url 'evaluation_detail' evaluation.pk %}" class="btn btn-outline-secondary">
+    Annuler
+  </a>
+</div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Dynamic formset addition
+function addFormsetRow(prefix, containerId, totalFormsId) {
+  const container = document.getElementById(containerId);
+  const totalForms = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
+  const count = parseInt(totalForms.value);
+  const newRow = container.querySelector('.formset-row').cloneNode(true);
+  newRow.innerHTML = newRow.innerHTML.replace(new RegExp(`${prefix}-(\\d+)-`, 'g'), `${prefix}-${count}-`);
+  newRow.querySelectorAll('input:not([type=hidden]), textarea, select').forEach(el => { el.value = ''; });
+  container.appendChild(newRow);
+  totalForms.value = count + 1;
+}
+document.getElementById('add-goal')?.addEventListener('click', () => addFormsetRow('goals', 'goals-container'));
+document.getElementById('add-target')?.addEventListener('click', () => addFormsetRow('targets', 'targets-container'));
+document.getElementById('add-learning')?.addEventListener('click', () => addFormsetRow('learning', 'learning-container'));
+</script>
+{% endblock %}

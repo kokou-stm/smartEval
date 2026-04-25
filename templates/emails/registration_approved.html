@@ -1,0 +1,91 @@
+{% extends 'emails/base_email.html' %}
+{% block subject %}Votre compte SmartEval est activé 🎉{% endblock %}
+
+{% block body %}
+<!-- Bannière succès -->
+<table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
+  <tr>
+    <td style="background:linear-gradient(135deg,#dcfce7,#f0fdf4);border:1px solid #bbf7d0;border-radius:12px;padding:20px 24px;text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:8px;">🎉</div>
+      <div style="color:#166534;font-size:1.1rem;font-weight:700;">Compte approuvé et activé !</div>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0 0 8px;color:#374151;font-size:0.9rem;line-height:1.7;">
+  Bonjour <strong>{{ first_name }}</strong>,
+</p>
+<p style="margin:0 0 24px;color:#374151;font-size:0.9rem;line-height:1.7;">
+  Excellente nouvelle ! Votre demande d'accès à <strong>SmartEval</strong> a été <strong style="color:#166534;">approuvée</strong>.
+  Votre compte est maintenant actif et prêt à être utilisé.
+</p>
+
+<!-- Détails du compte -->
+<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;">
+  <tr>
+    <td style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px 24px;">
+      <p style="margin:0 0 14px;color:#1e293b;font-size:0.825rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">
+        Vos informations de compte
+      </p>
+      <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td style="color:#64748b;font-size:0.825rem;padding:5px 0;width:45%;border-bottom:1px solid #f1f5f9;">Email de connexion</td>
+          <td style="color:#1a56db;font-size:0.825rem;font-weight:700;padding:5px 0;border-bottom:1px solid #f1f5f9;">{{ email }}</td>
+        </tr>
+        <tr>
+          <td style="color:#64748b;font-size:0.825rem;padding:5px 0;border-bottom:1px solid #f1f5f9;">Niveau attribué</td>
+          <td style="padding:5px 0;border-bottom:1px solid #f1f5f9;">
+            <span style="background:#eff6ff;color:#1e40af;font-size:0.75rem;font-weight:700;padding:2px 10px;border-radius:20px;">
+              {{ level }}
+            </span>
+          </td>
+        </tr>
+        <tr>
+          <td style="color:#64748b;font-size:0.825rem;padding:5px 0;border-bottom:1px solid #f1f5f9;">Manager direct</td>
+          <td style="color:#1e293b;font-size:0.825rem;font-weight:600;padding:5px 0;border-bottom:1px solid #f1f5f9;">{{ manager }}</td>
+        </tr>
+        <tr>
+          <td style="color:#64748b;font-size:0.825rem;padding:5px 0;">Mot de passe</td>
+          <td style="color:#1e293b;font-size:0.825rem;padding:5px 0;">Celui que vous avez choisi lors de l'inscription</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<!-- Bouton CTA -->
+<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;">
+  <tr>
+    <td align="center">
+      <a href="{{ site_url }}/accounts/login/"
+         style="display:inline-block;background:linear-gradient(135deg,#1a56db,#1e429f);color:#ffffff;
+                text-decoration:none;font-size:0.95rem;font-weight:700;padding:14px 40px;
+                border-radius:10px;letter-spacing:0.02em;">
+        🚀 &nbsp; Accéder à SmartEval
+      </a>
+    </td>
+  </tr>
+</table>
+
+<!-- Guide rapide -->
+<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;">
+  <tr>
+    <td style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:18px 22px;">
+      <p style="margin:0 0 10px;color:#92400e;font-size:0.825rem;font-weight:700;">
+        💡 Pour bien démarrer
+      </p>
+      <ul style="margin:0;padding-left:18px;color:#78350f;font-size:0.825rem;line-height:1.8;">
+        <li>Connectez-vous avec votre email et votre mot de passe</li>
+        <li>Complétez votre profil (photo, téléphone)</li>
+        <li>Créez votre première évaluation de performance</li>
+        <li>Ajoutez vos objectifs SMART par catégorie</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0;color:#94a3b8;font-size:0.8rem;border-top:1px solid #f1f5f9;padding-top:18px;line-height:1.6;">
+  Si vous avez des questions, contactez votre administrateur SmartEval.<br>
+  Bienvenue dans l'équipe, <strong>{{ first_name }}</strong> ! 🙌
+</p>
+{% endblock %}

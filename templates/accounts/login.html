@@ -1,0 +1,50 @@
+{% extends 'base/base.html' %}
+
+{% block auth_content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background:linear-gradient(135deg,#1e293b 0%,#1a56db 100%);">
+  <div class="card shadow-lg" style="width:420px;border-radius:16px;overflow:hidden;">
+    <div class="card-body p-0">
+      <div class="p-5 text-center" style="background:linear-gradient(135deg,#1a56db,#1e429f);">
+        <i class="bi bi-graph-up-arrow text-white" style="font-size:3rem;"></i>
+        <h3 class="text-white fw-700 mt-2 mb-0">SmartEval</h3>
+        <p class="text-white-50 mb-0" style="font-size:.875rem;">Plateforme d'évaluation de performance</p>
+      </div>
+      <div class="p-4">
+        <h5 class="fw-600 mb-4 text-center" style="color:#1e293b;">Connexion</h5>
+        {% if form.errors %}
+        <div class="alert alert-danger py-2 rounded-3" style="font-size:.875rem;">
+          <i class="bi bi-exclamation-circle me-2"></i>{{ form.non_field_errors.0 }}
+        </div>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-600" style="font-size:.875rem;">Adresse email</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+              {{ form.email }}
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-600" style="font-size:.875rem;">Mot de passe</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+              {{ form.password }}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-600" style="border-radius:8px;">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+          </button>
+        </form>
+        <div class="text-center mt-4" style="font-size:.875rem;">
+          Pas encore de compte ?
+          <a href="{% url 'register' %}" class="text-primary fw-600">Faire une demande d'accès</a>
+        </div>
+      </div>
+    </div>
+    <div class="p-3 text-center" style="background:#f8fafc;border-top:1px solid #e2e8f0;">
+      <small class="text-muted">© 2025 SmartEval — Évaluation intelligente des performances</small>
+    </div>
+  </div>
+</div>
+{% endblock %}

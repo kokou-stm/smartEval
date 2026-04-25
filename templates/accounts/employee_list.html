@@ -1,0 +1,59 @@
+{% extends 'base/base.html' %}
+{% block title %}Gestion des employés{% endblock %}
+{% block page_title %}Gestion des employés{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <p class="text-muted mb-0">{{ employees.count }} employé(s)</p>
+  <a href="{% url 'employee_create' %}" class="btn btn-primary">
+    <i class="bi bi-person-plus me-2"></i>Ajouter un employé
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead style="background:#f8fafc;">
+          <tr>
+            <th class="ps-4 py-3" style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Employé</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Département</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Niveau</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Manager</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for emp in employees %}
+          <tr>
+            <td class="ps-4 py-3">
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-circle" style="font-size:.7rem;background:#64748b;">
+                  {{ emp.first_name|first }}{{ emp.last_name|first }}
+                </div>
+                <div>
+                  <div class="fw-600" style="font-size:.875rem;">{{ emp.get_full_name }}</div>
+                  <div style="font-size:.75rem;color:#64748b;">{{ emp.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3" style="font-size:.875rem;">{{ emp.department|default:"—" }}</td>
+            <td class="py-3">
+              <span class="badge bg-primary rounded-pill" style="font-size:.7rem;">{{ emp.get_manager_level_display }}</span>
+            </td>
+            <td class="py-3" style="font-size:.875rem;">{{ emp.line_manager|default:"—" }}</td>
+            <td class="py-3">
+              <a href="{% url 'employee_edit' emp.pk %}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-pencil"></i>
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center py-5 text-muted">Aucun employé</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

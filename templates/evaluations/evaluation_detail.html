@@ -1,0 +1,372 @@
+{% extends 'base/base.html' %}
+{% block title %}Évaluation {{ evaluation.evaluation_year }}{% endblock %}
+{% block page_title %}Évaluation {{ evaluation.evaluation_year }} — {{ evaluation.employee.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 mb-4">
+  <a href="{% url 'evaluation_list' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Retour
+  </a>
+  {% if is_owner and evaluation.status == 'draft' %}
+  <a href="{% url 'evaluation_edit' evaluation.pk %}" class="btn btn-outline-primary btn-sm">
+    <i class="bi bi-pencil me-1"></i>Modifier
+  </a>
+  <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#submitModal">
+    <i class="bi bi-send me-1"></i>Soumettre
+  </button>
+  <form method="post" action="{% url 'evaluation_submit' evaluation.pk %}" id="submitForm">
+    {% csrf_token %}
+  </form>
+  {% endif %}
+  {% if is_manager %}
+  <a href="{% url 'manager_evaluation_edit' evaluation.pk %}" class="btn btn-outline-warning btn-sm">
+    <i class="bi bi-chat-quote me-1"></i>Commentaires manager
+  </a>
+  {% endif %}
+  <span class="badge rounded-pill px-3 py-2 badge-status-{{ evaluation.status }} ms-auto" style="font-size:.875rem;line-height:1.5;">
+    {{ evaluation.get_status_display }}
+  </span>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <!-- Infos générales -->
+    <div class="card mb-3">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-info-circle me-2 text-primary"></i>Informations générales
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Employé</label>
+            <div class="fw-600">{{ evaluation.employee.get_full_name }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Poste</label>
+            <div>{{ evaluation.employee.job_title|default:"—" }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Manager direct</label>
+            <div>{{ evaluation.employee.line_manager|default:"—" }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Classe d'activité</label>
+            <div>{{ evaluation.employee.class_of_business|default:"—" }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Période d'évaluation</label>
+            <div>{{ evaluation.period_start|date:"d/m/Y" }} → {{ evaluation.period_end|date:"d/m/Y" }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Note globale</label>
+            <div>
+              {% if evaluation.overall_rating %}
+                <span class="badge bg-success">{{ evaluation.get_overall_rating_display }}</span>
+              {% else %}—{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Indicateurs business -->
+    {% if evaluation.business_targets.exists %}
+    <div class="card mb-3">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-target me-2 text-danger"></i>Indicateurs Business (T&R)
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bordered mb-0">
+          <thead style="background:#f8fafc;">
+            <tr>
+              <th class="ps-4 py-3" style="font-size:.8rem;color:#64748b;font-weight:600;">Indicateur</th>
+              <th style="font-size:.8rem;color:#64748b;font-weight:600;">Cible</th>
+              <th style="font-size:.8rem;color:#64748b;font-weight:600;">Réalisé</th>
+              <th style="font-size:.8rem;color:#64748b;font-weight:600;">Unité</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for target in evaluation.business_targets.all %}
+            <tr>
+              <td class="ps-4 py-3 fw-500">{{ target.name }}</td>
+              <td class="py-3">{{ target.target_value|default:"—" }}</td>
+              <td class="py-3">
+                {% if target.actual_value %}
+                  <span class="fw-600 text-success">{{ target.actual_value }}</span>
+                {% else %}—{% endif %}
+              </td>
+              <td class="py-3 text-muted">{{ target.unit|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Objectifs par catégorie -->
+    {% for category_name, data in goals_by_category.items %}
+    <div class="card mb-3">
+      <div class="card-header py-3 px-4">
+        <i class="bi {{ data.icon }} me-2 text-{{ data.color }}"></i>
+        <span class="fw-600">{{ category_name }}</span>
+        <span class="badge bg-{{ data.color }} ms-2 rounded-pill">{{ data.goals|length }}</span>
+      </div>
+      {% for goal in data.goals %}
+      <div class="card-body border-bottom py-3 px-4 {% if not forloop.last %}{% endif %}">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div class="fw-600" style="font-size:.9rem;">{{ goal.description }}</div>
+          {% if goal.weight %}
+          <span class="badge bg-light text-dark ms-2">{{ goal.weight }}%</span>
+          {% endif %}
+        </div>
+        <div class="text-muted mb-3" style="font-size:.825rem;">
+          <i class="bi bi-rulers me-1"></i>{{ goal.measurement }}
+          {% if goal.target_value %}
+          — Cible : <strong>{{ goal.target_value }}</strong>
+          {% endif %}
+        </div>
+        <div class="row g-2">
+          {% if goal.progress_q1 %}
+          <div class="col-md-3">
+            <div class="p-2 rounded-2" style="background:#f1f5f9;">
+              <div style="font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;">T1</div>
+              <div style="font-size:.825rem;">{{ goal.progress_q1 }}</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if goal.progress_q2 %}
+          <div class="col-md-3">
+            <div class="p-2 rounded-2" style="background:#f1f5f9;">
+              <div style="font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;">T2</div>
+              <div style="font-size:.825rem;">{{ goal.progress_q2 }}</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if goal.progress_q3 %}
+          <div class="col-md-3">
+            <div class="p-2 rounded-2" style="background:#f1f5f9;">
+              <div style="font-size:.7rem;font-weight:600;color:#64748b;text-transform:uppercase;">T3</div>
+              <div style="font-size:.825rem;">{{ goal.progress_q3 }}</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if goal.final_status %}
+          <div class="col-md-3">
+            <div class="p-2 rounded-2" style="background:#dcfce7;">
+              <div style="font-size:.7rem;font-weight:600;color:#166534;text-transform:uppercase;">Final</div>
+              <div style="font-size:.825rem;">{{ goal.final_status }}</div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+        {% if goal.achievement_score is not None %}
+        <div class="mt-2">
+          <div class="d-flex justify-content-between" style="font-size:.75rem;color:#64748b;">
+            <span>Score de réalisation</span>
+            <span class="fw-600 text-{{ data.color }}">{{ goal.achievement_score }}%</span>
+          </div>
+          <div class="progress mt-1">
+            <div class="progress-bar bg-{{ data.color }}" style="width:{{ goal.achievement_score }}%"></div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+    <!-- Plan de développement -->
+    {% if evaluation.learning_plans.exists %}
+    <div class="card mb-3">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-mortarboard me-2 text-info"></i>Plan de développement
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead style="background:#f8fafc;">
+            <tr>
+              <th class="ps-4 py-3" style="font-size:.8rem;color:#64748b;font-weight:600;">Formation / Développement</th>
+              <th style="font-size:.8rem;color:#64748b;font-weight:600;">Source</th>
+              <th style="font-size:.8rem;color:#64748b;font-weight:600;">Date cible</th>
+              <th style="font-size:.8rem;color:#64748b;font-weight:600;">Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for lp in evaluation.learning_plans.all %}
+            <tr>
+              <td class="ps-4 py-3 fw-500">{{ lp.requirement }}</td>
+              <td class="py-3 text-muted" style="font-size:.875rem;">{{ lp.source|default:"—" }}</td>
+              <td class="py-3" style="font-size:.875rem;">{{ lp.target_date|date:"d/m/Y"|default:"—" }}</td>
+              <td class="py-3">
+                <span class="badge rounded-pill
+                  {% if lp.status == 'completed' %}bg-success
+                  {% elif lp.status == 'in_progress' %}bg-warning text-dark
+                  {% elif lp.status == 'cancelled' %}bg-danger
+                  {% else %}bg-secondary{% endif %}">
+                  {{ lp.get_status_display }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Résumé global -->
+    {% if evaluation.overall_summary %}
+    <div class="card mb-3">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-chat-quote me-2 text-primary"></i>Résumé global de la performance
+      </div>
+      <div class="card-body">
+        <p class="mb-0" style="line-height:1.7;">{{ evaluation.overall_summary|linebreaks }}</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <!-- Validation -->
+    {% if can_approve %}
+    <div class="card mb-3 border-warning">
+      <div class="card-header py-3 px-4" style="background:#fefce8;border-bottom:1px solid #fef08a;">
+        <i class="bi bi-check2-circle me-2 text-warning"></i><span class="fw-600">Votre décision</span>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{% url 'evaluation_approve' evaluation.pk %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-600" style="font-size:.875rem;">Décision</label>
+            {{ approval_form.decision }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-600" style="font-size:.875rem;">Commentaire</label>
+            {{ approval_form.comment }}
+          </div>
+          <button type="submit" class="btn btn-warning w-100 fw-600">
+            <i class="bi bi-send me-2"></i>Enregistrer la décision
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Historique des validations -->
+    {% if approvals %}
+    <div class="card mb-3">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-clock-history me-2 text-primary"></i>Historique des validations
+      </div>
+      <div class="card-body p-0">
+        {% for approval in approvals %}
+        <div class="p-3 border-bottom">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="fw-600" style="font-size:.825rem;">{{ approval.approver.get_full_name }}</div>
+            <span class="badge
+              {% if approval.decision == 'approved' %}bg-success
+              {% elif approval.decision == 'rejected' %}bg-danger
+              {% else %}bg-warning text-dark{% endif %}
+              rounded-pill" style="font-size:.7rem;">
+              {{ approval.level }}
+            </span>
+          </div>
+          <div class="text-muted" style="font-size:.75rem;">{{ approval.decided_at|date:"d/m/Y H:i" }}</div>
+          {% if approval.comment %}
+          <div class="mt-1 p-2 rounded-2" style="background:#f8fafc;font-size:.8rem;">{{ approval.comment }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Commentaires -->
+    {% if evaluation.employee_comments or evaluation.manager_comments %}
+    <div class="card">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-chat-text me-2 text-primary"></i>Commentaires
+      </div>
+      <div class="card-body">
+        {% if evaluation.employee_comments %}
+        <div class="mb-3">
+          <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Employé</label>
+          <p style="font-size:.875rem;line-height:1.6;">{{ evaluation.employee_comments }}</p>
+        </div>
+        {% endif %}
+        {% if evaluation.manager_comments %}
+        <div>
+          <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Manager</label>
+          <p style="font-size:.875rem;line-height:1.6;">{{ evaluation.manager_comments }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Modal de confirmation de soumission -->
+<div class="modal fade" id="submitModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:440px;">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;">
+
+      <!-- En-tête colorée -->
+      <div style="background:linear-gradient(135deg,#1a56db,#1e429f);padding:2rem;text-align:center;">
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.15);
+                    display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+          <i class="bi bi-send-fill text-white" style="font-size:1.75rem;"></i>
+        </div>
+        <h5 class="text-white mb-1 fw-700">Soumettre l'évaluation</h5>
+        <p class="text-white-50 mb-0" style="font-size:.85rem;">{{ evaluation.evaluation_year }} — {{ evaluation.employee.get_full_name }}</p>
+      </div>
+
+      <!-- Corps -->
+      <div class="modal-body px-4 py-4">
+        <p class="text-center mb-3" style="color:#374151;font-size:.925rem;line-height:1.6;">
+          Vous êtes sur le point de soumettre votre évaluation pour validation hiérarchique.
+        </p>
+
+        <div style="background:#f8fafc;border-radius:10px;padding:1rem;" class="mb-3">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-check-circle-fill text-success"></i>
+            <span style="font-size:.825rem;color:#374151;">{{ evaluation.goals.count }} objectif(s) enregistré(s)</span>
+          </div>
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-check-circle-fill text-success"></i>
+            <span style="font-size:.825rem;color:#374151;">{{ evaluation.business_targets.count }} indicateur(s) business</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-arrow-right-circle-fill text-primary"></i>
+            <span style="font-size:.825rem;color:#374151;">
+              Votre manager <strong>{{ evaluation.employee.line_manager|default:"N-1" }}</strong> sera notifié immédiatement
+            </span>
+          </div>
+        </div>
+
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:.75rem 1rem;" class="mb-1">
+          <div class="d-flex gap-2">
+            <i class="bi bi-exclamation-triangle-fill text-warning flex-shrink-0 mt-1" style="font-size:.85rem;"></i>
+            <span style="font-size:.8rem;color:#92400e;">
+              Une fois soumise, vous ne pourrez plus modifier cette évaluation sauf en cas de refus par votre manager.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pied -->
+      <div class="modal-footer border-0 px-4 pb-4 pt-0 gap-2">
+        <button type="button" class="btn btn-outline-secondary flex-fill fw-600" data-bs-dismiss="modal">
+          <i class="bi bi-x-lg me-2"></i>Annuler
+        </button>
+        <button type="button" class="btn btn-primary flex-fill fw-600" onclick="document.getElementById('submitForm').submit()">
+          <i class="bi bi-send me-2"></i>Confirmer la soumission
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

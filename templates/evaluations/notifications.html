@@ -1,0 +1,72 @@
+{% extends 'base/base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-bell me-2 text-primary"></i>Toutes les notifications</span>
+    <span class="badge bg-primary rounded-pill">{{ notifications.count }}</span>
+  </div>
+  <div class="card-body p-0">
+    {% if notifications %}
+      {% for notif in notifications %}
+      <div class="d-flex gap-4 px-4 py-3 border-bottom align-items-start"
+           style="{% if not notif.is_read %}background:#f0f7ff;{% else %}background:#fff;{% endif %}transition:background .2s;">
+        <!-- Icône -->
+        <div class="flex-shrink-0 mt-1">
+          {% if notif.notif_type == 'approval' %}
+            <div style="width:40px;height:40px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;">
+              <i class="bi bi-check-circle-fill text-success" style="font-size:1.1rem;"></i>
+            </div>
+          {% elif notif.notif_type == 'rejection' %}
+            <div style="width:40px;height:40px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;">
+              <i class="bi bi-x-circle-fill text-danger" style="font-size:1.1rem;"></i>
+            </div>
+          {% elif notif.notif_type == 'submission' %}
+            <div style="width:40px;height:40px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;">
+              <i class="bi bi-send-fill text-primary" style="font-size:1.1rem;"></i>
+            </div>
+          {% else %}
+            <div style="width:40px;height:40px;border-radius:50%;background:#fffbeb;display:flex;align-items:center;justify-content:center;">
+              <i class="bi bi-bell-fill text-warning" style="font-size:1.1rem;"></i>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Contenu -->
+        <div class="flex-grow-1">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="fw-600" style="font-size:.9rem;">
+                {{ notif.title }}
+                {% if not notif.is_read %}
+                  <span class="badge bg-primary rounded-pill ms-2" style="font-size:.6rem;vertical-align:middle;">Nouveau</span>
+                {% endif %}
+              </div>
+              <div class="mt-1" style="font-size:.825rem;color:#4b5563;line-height:1.6;">{{ notif.message }}</div>
+            </div>
+            <div class="text-muted ms-3 flex-shrink-0" style="font-size:.75rem;white-space:nowrap;">
+              {{ notif.created_at|date:"d/m/Y" }}<br>
+              <span style="color:#94a3b8;">{{ notif.created_at|date:"H:i" }}</span>
+            </div>
+          </div>
+          {% if notif.evaluation %}
+          <div class="mt-2">
+            <a href="{% url 'evaluation_detail' notif.evaluation.pk %}" class="btn btn-sm btn-outline-primary" style="font-size:.775rem;">
+              <i class="bi bi-eye me-1"></i>Voir l'évaluation
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-bell-slash" style="font-size:3rem;color:#cbd5e1;"></i>
+      <p class="mt-3 mb-0">Aucune notification pour l'instant.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

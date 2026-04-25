@@ -1,0 +1,68 @@
+{% extends 'base/base.html' %}
+{% block title %}Évaluations de mon équipe{% endblock %}
+{% block page_title %}Évaluations de mon équipe ({{ team_size }} membres){% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body p-0">
+    {% if evaluations %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead style="background:#f8fafc;">
+          <tr>
+            <th class="ps-4 py-3" style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Employé</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Année</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Statut</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Note</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for eval in evaluations %}
+          <tr>
+            <td class="ps-4 py-3">
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-circle" style="font-size:.7rem;background:#64748b;">
+                  {{ eval.employee.first_name|first }}{{ eval.employee.last_name|first }}
+                </div>
+                <div>
+                  <div class="fw-600" style="font-size:.875rem;">{{ eval.employee.get_full_name }}</div>
+                  <div style="font-size:.75rem;color:#64748b;">{{ eval.employee.job_title }} — {{ eval.employee.get_manager_level_display }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 fw-600">{{ eval.evaluation_year }}</td>
+            <td class="py-3">
+              <span class="badge rounded-pill px-3 py-2 badge-status-{{ eval.status }}" style="font-size:.75rem;">
+                {{ eval.get_status_display }}
+              </span>
+            </td>
+            <td class="py-3">
+              {% if eval.overall_rating %}
+              <span class="badge bg-success">{{ eval.get_overall_rating_display }}</span>
+              {% else %}<span class="text-muted">—</span>{% endif %}
+            </td>
+            <td class="py-3">
+              <a href="{% url 'evaluation_detail' eval.pk %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye me-1"></i>Voir
+              </a>
+              {% if eval.status in 'submitted reviewed_n1 reviewed_n2' %}
+              <a href="{% url 'evaluation_detail' eval.pk %}" class="btn btn-sm btn-warning ms-1">
+                <i class="bi bi-check2-circle me-1"></i>Valider
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-people" style="font-size:3rem;color:#cbd5e1;"></i>
+      <p class="mt-2">Aucune évaluation pour votre équipe.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

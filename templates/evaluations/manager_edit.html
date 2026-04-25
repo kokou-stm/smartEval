@@ -1,0 +1,39 @@
+{% extends 'base/base.html' %}
+{% block title %}Commentaires manager{% endblock %}
+{% block page_title %}Commentaires manager — {{ evaluation.employee.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-chat-quote me-2 text-warning"></i>Évaluation {{ evaluation.evaluation_year }} — {{ evaluation.employee.get_full_name }}
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-600">Note globale</label>
+            {{ form.overall_rating }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-600">Commentaires du manager</label>
+            {{ form.manager_comments }}
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-600">Résumé global de la performance</label>
+            {{ form.overall_summary }}
+            <div class="form-text">Ce résumé reflète le consensus entre vous et l'employé sur la performance globale.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-warning px-4 fw-600">
+              <i class="bi bi-save me-2"></i>Sauvegarder
+            </button>
+            <a href="{% url 'evaluation_detail' evaluation.pk %}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'base/base.html' %}
+{% block title %}Demandes d'inscription{% endblock %}
+{% block page_title %}Demandes d'inscription{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
+      <div class="stat-value">{{ pending_count }}</div>
+      <div class="stat-label">En attente de validation</div>
+    </div>
+  </div>
+</div>
+
+<!-- En attente -->
+<div class="card mb-4">
+  <div class="card-header py-3 px-4 d-flex align-items-center gap-2">
+    <i class="bi bi-hourglass-split text-warning"></i>
+    <span class="fw-600">En attente</span>
+    {% if pending_count %}<span class="badge bg-warning text-dark rounded-pill">{{ pending_count }}</span>{% endif %}
+  </div>
+  <div class="card-body p-0">
+    {% if pending %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead style="background:#f8fafc;">
+          <tr>
+            <th class="ps-4 py-3" style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Candidat</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Poste</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Département</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Date</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for reg in pending %}
+          <tr>
+            <td class="ps-4 py-3">
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-circle" style="background:#f59e0b;font-size:.7rem;">
+                  {{ reg.first_name|first }}{{ reg.last_name|first }}
+                </div>
+                <div>
+                  <div class="fw-600" style="font-size:.875rem;">{{ reg.first_name }} {{ reg.last_name }}</div>
+                  <div style="font-size:.75rem;color:#64748b;">{{ reg.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3" style="font-size:.875rem;">{{ reg.job_title|default:"—" }}</td>
+            <td class="py-3" style="font-size:.875rem;">{{ reg.department|default:"—" }}</td>
+            <td class="py-3" style="font-size:.825rem;color:#64748b;">{{ reg.created_at|date:"d/m/Y H:i" }}</td>
+            <td class="py-3">
+              <div class="d-flex gap-2">
+                <a href="{% url 'approve_registration' reg.pk %}" class="btn btn-sm btn-success fw-600">
+                  <i class="bi bi-check-lg me-1"></i>Approuver
+                </a>
+                <a href="{% url 'reject_registration' reg.pk %}" class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-x-lg me-1"></i>Refuser
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-inbox" style="font-size:2.5rem;color:#cbd5e1;"></i>
+      <p class="mt-2 mb-0">Aucune demande en attente.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Approuvées -->
+{% if approved %}
+<div class="card mb-4">
+  <div class="card-header py-3 px-4">
+    <i class="bi bi-check-circle text-success me-2"></i><span class="fw-600">Approuvées récemment</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead style="background:#f8fafc;">
+          <tr>
+            <th class="ps-4 py-3" style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Employé</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Niveau attribué</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Approuvé par</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for reg in approved %}
+          <tr>
+            <td class="ps-4 py-3">
+              <div class="fw-600" style="font-size:.875rem;">{{ reg.first_name }} {{ reg.last_name }}</div>
+              <div style="font-size:.75rem;color:#64748b;">{{ reg.email }}</div>
+            </td>
+            <td class="py-3"><span class="badge bg-primary rounded-pill">{{ reg.assigned_level }}</span></td>
+            <td class="py-3" style="font-size:.875rem;">{{ reg.reviewed_by|default:"—" }}</td>
+            <td class="py-3" style="font-size:.825rem;color:#64748b;">{{ reg.reviewed_at|date:"d/m/Y" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Refusées -->
+{% if rejected %}
+<div class="card">
+  <div class="card-header py-3 px-4">
+    <i class="bi bi-x-circle text-danger me-2"></i><span class="fw-600">Refusées récemment</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead style="background:#f8fafc;">
+          <tr>
+            <th class="ps-4 py-3" style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Candidat</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Motif</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Refusé par</th>
+            <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for reg in rejected %}
+          <tr>
+            <td class="ps-4 py-3">
+              <div class="fw-600" style="font-size:.875rem;">{{ reg.first_name }} {{ reg.last_name }}</div>
+              <div style="font-size:.75rem;color:#64748b;">{{ reg.email }}</div>
+            </td>
+            <td class="py-3" style="font-size:.825rem;color:#64748b;">{{ reg.rejection_reason|truncatechars:60 }}</td>
+            <td class="py-3" style="font-size:.875rem;">{{ reg.reviewed_by|default:"—" }}</td>
+            <td class="py-3" style="font-size:.825rem;color:#64748b;">{{ reg.reviewed_at|date:"d/m/Y" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ action }} une évaluation{% endblock %}
+{% block page_title %}{{ action }} une évaluation{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-clipboard-plus me-2 text-primary"></i>{{ action }} une évaluation
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-600">Année d'évaluation <span class="text-danger">*</span></label>
+              {{ form.evaluation_year }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-600">Début de période <span class="text-danger">*</span></label>
+              {{ form.period_start }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-600">Fin de période <span class="text-danger">*</span></label>
+              {{ form.period_end }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-600">Commentaires initiaux</label>
+              {{ form.employee_comments }}
+              <div class="form-text">Vous pourrez compléter ceci plus tard.</div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4 fw-600">
+              <i class="bi bi-arrow-right me-2"></i>Créer et ajouter les objectifs
+            </button>
+            <a href="{% url 'evaluation_list' %}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

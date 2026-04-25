@@ -1,0 +1,270 @@
+{% extends 'base/base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#1a56db,#1e429f);">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-value">{{ my_evaluations.count }}</div>
+          <div class="stat-label">Mes évaluations</div>
+        </div>
+        <i class="bi bi-clipboard-check" style="font-size:2rem;opacity:.6;"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-value">{{ pending_approvals.count }}</div>
+          <div class="stat-label">En attente de validation</div>
+        </div>
+        <i class="bi bi-hourglass-split" style="font-size:2rem;opacity:.6;"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-value">{{ my_evaluations|length }}</div>
+          <div class="stat-label">Évaluations approuvées</div>
+        </div>
+        <i class="bi bi-check-circle" style="font-size:2rem;opacity:.6;"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-value">{{ notifications.count }}</div>
+          <div class="stat-label">Notifications non lues</div>
+        </div>
+        <i class="bi bi-bell" style="font-size:2rem;opacity:.6;"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center py-3 px-4">
+        <span><i class="bi bi-clipboard-check me-2 text-primary"></i>Mes évaluations</span>
+        <a href="{% url 'evaluation_create' %}" class="btn btn-primary btn-sm">
+          <i class="bi bi-plus-lg me-1"></i>Nouvelle évaluation
+        </a>
+      </div>
+      <div class="card-body p-0">
+        {% if my_evaluations %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead style="background:#f8fafc;">
+              <tr>
+                <th class="ps-4 py-3" style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Année</th>
+                <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Période</th>
+                <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Statut</th>
+                <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Progression</th>
+                <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for eval in my_evaluations %}
+              <tr>
+                <td class="ps-4 py-3 fw-600">{{ eval.evaluation_year }}</td>
+                <td class="py-3" style="font-size:.875rem;color:#64748b;">
+                  {{ eval.period_start|date:"d/m/Y" }} → {{ eval.period_end|date:"d/m/Y" }}
+                </td>
+                <td class="py-3">
+                  <span class="badge rounded-pill px-3 py-2 badge-status-{{ eval.status }}"
+                        style="font-size:.75rem;">
+                    {{ eval.get_status_display }}
+                  </span>
+                </td>
+                <td class="py-3" style="width:160px;">
+                  {% with pct=eval.get_completion_percentage d=eval.get_completion_detail %}
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <div class="progress flex-grow-1" style="height:7px;">
+                      <div class="progress-bar
+                        {% if pct >= 80 %}bg-success{% elif pct >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                        style="width:{{ pct }}%;transition:width .5s;"></div>
+                    </div>
+                    <span class="fw-600" style="font-size:.78rem;color:
+                      {% if pct >= 80 %}#166534{% elif pct >= 50 %}#92400e{% else %}#991b1b{% endif %};">
+                      {{ pct }}%
+                    </span>
+                  </div>
+                  <div style="font-size:.68rem;color:#94a3b8;">
+                    {{ d.goals_count }} obj. · {{ d.goals_with_final }} finalisés
+                  </div>
+                  {% endwith %}
+                </td>
+                <td class="py-3">
+                  <a href="{% url 'evaluation_detail' eval.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  {% if eval.status == 'draft' %}
+                  <a href="{% url 'evaluation_edit' eval.pk %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-clipboard-x" style="font-size:3rem;color:#cbd5e1;"></i>
+          <p class="mt-2">Aucune évaluation pour l'instant.</p>
+          <a href="{% url 'evaluation_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Créer ma première évaluation
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if pending_approvals %}
+    <div class="card mt-3">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-hourglass-split me-2 text-warning"></i>Évaluations à valider
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead style="background:#f8fafc;">
+              <tr>
+                <th class="ps-4 py-3" style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Employé</th>
+                <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Année</th>
+                <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Statut</th>
+                <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for eval in pending_approvals %}
+              <tr>
+                <td class="ps-4 py-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="avatar-circle" style="font-size:.7rem;">
+                      {{ eval.employee.first_name|first }}{{ eval.employee.last_name|first }}
+                    </div>
+                    <div>
+                      <div class="fw-600" style="font-size:.875rem;">{{ eval.employee.get_full_name }}</div>
+                      <div style="font-size:.75rem;color:#64748b;">{{ eval.employee.job_title }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3 fw-600">{{ eval.evaluation_year }}</td>
+                <td class="py-3">
+                  <span class="badge rounded-pill px-3 py-2 badge-status-{{ eval.status }}" style="font-size:.75rem;">
+                    {{ eval.get_status_display }}
+                  </span>
+                </td>
+                <td class="py-3">
+                  <div class="d-flex gap-2">
+                    <a href="{% url 'evaluation_detail' eval.pk %}" class="btn btn-sm btn-outline-primary">
+                      <i class="bi bi-eye me-1"></i>Voir
+                    </a>
+                    <a href="{% url 'evaluation_detail' eval.pk %}" class="btn btn-sm btn-warning">
+                      <i class="bi bi-check2-circle me-1"></i>Valider
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-bell me-2 text-primary"></i>Notifications récentes
+      </div>
+      <div class="card-body p-0">
+        {% if notifications %}
+          {% for notif in notifications %}
+          <div class="p-3 border-bottom d-flex gap-3" style="{% if not notif.is_read %}background:#eff6ff;{% endif %}">
+            <div class="flex-shrink-0 mt-1">
+              {% if notif.notif_type == 'approval' %}
+                <i class="bi bi-check-circle-fill text-success"></i>
+              {% elif notif.notif_type == 'rejection' %}
+                <i class="bi bi-x-circle-fill text-danger"></i>
+              {% elif notif.notif_type == 'submission' %}
+                <i class="bi bi-send-fill text-primary"></i>
+              {% else %}
+                <i class="bi bi-bell-fill text-warning"></i>
+              {% endif %}
+            </div>
+            <div>
+              <div class="fw-600" style="font-size:.825rem;">{{ notif.title }}</div>
+              <div style="font-size:.75rem;color:#64748b;">{{ notif.created_at|date:"d/m/Y H:i" }}</div>
+            </div>
+          </div>
+          {% endfor %}
+          <div class="p-3 text-center">
+            <a href="#" class="text-primary" style="font-size:.825rem;" onclick="markAllRead()">
+              Marquer tout comme lu
+            </a>
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-bell-slash" style="font-size:2rem;color:#cbd5e1;"></i>
+            <p class="mt-2 mb-0" style="font-size:.875rem;">Aucune notification</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-person me-2 text-primary"></i>Ma hiérarchie
+      </div>
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="avatar-circle">{{ user.first_name|first }}{{ user.last_name|first }}</div>
+          <div>
+            <div class="fw-600" style="font-size:.875rem;">{{ user.get_full_name }} <span class="badge bg-primary ms-1" style="font-size:.65rem;">Moi</span></div>
+            <div style="font-size:.75rem;color:#64748b;">{{ user.job_title }}</div>
+          </div>
+        </div>
+        {% for manager in user.get_hierarchy_chain %}
+        <div class="d-flex align-items-center gap-3 mb-2 ms-3">
+          <i class="bi bi-arrow-up text-muted" style="font-size:.75rem;"></i>
+          <div class="avatar-circle" style="background:#64748b;font-size:.7rem;">
+            {{ manager.first_name|first }}{{ manager.last_name|first }}
+          </div>
+          <div>
+            <div class="fw-600" style="font-size:.825rem;">{{ manager.get_full_name }}</div>
+            <div style="font-size:.7rem;color:#64748b;">{{ manager.get_manager_level_display }} — {{ manager.job_title }}</div>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-muted mb-0" style="font-size:.825rem;">Aucun manager assigné</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function markAllRead() {
+  fetch("{% url 'mark_notifications_read' %}", {
+    method: 'POST',
+    headers: {'X-CSRFToken': '{{ csrf_token }}'}
+  }).then(() => location.reload());
+}
+</script>
+{% endblock %}

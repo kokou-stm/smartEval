@@ -1,0 +1,73 @@
+{% extends 'base/base.html' %}
+{% block title %}Approuver la demande{% endblock %}
+{% block page_title %}Approuver la demande d'inscription{% endblock %}
+
+{% block content %}
+<div class="row g-3 justify-content-center">
+  <div class="col-lg-7">
+    <!-- Infos candidat -->
+    <div class="card mb-3">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-person me-2 text-primary"></i>Informations du candidat
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Nom complet</label>
+            <div class="fw-600">{{ reg.first_name }} {{ reg.last_name }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Email</label>
+            <div>{{ reg.email }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Téléphone</label>
+            <div>{{ reg.phone|default:"—" }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Poste souhaité</label>
+            <div>{{ reg.job_title|default:"—" }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Département</label>
+            <div>{{ reg.department|default:"—" }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted" style="font-size:.75rem;font-weight:600;text-transform:uppercase;">Date de demande</label>
+            <div>{{ reg.created_at|date:"d/m/Y à H:i" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulaire d'approbation -->
+    <div class="card border-success">
+      <div class="card-header py-3 px-4" style="background:#f0fdf4;border-bottom:1px solid #bbf7d0;">
+        <i class="bi bi-check2-circle me-2 text-success"></i>
+        <span class="fw-600 text-success">Attribuer un rôle et approuver</span>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-600">Niveau hiérarchique <span class="text-danger">*</span></label>
+            {{ form.assigned_level }}
+            <div class="form-text">Définit les droits de l'employé dans le workflow d'approbation.</div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-600">Manager direct (N-1)</label>
+            {{ form.assigned_manager }}
+            <div class="form-text">Le manager qui supervisera cet employé et validera ses évaluations.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success px-4 fw-600">
+              <i class="bi bi-check-lg me-2"></i>Approuver et créer le compte
+            </button>
+            <a href="{% url 'registration_requests' %}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

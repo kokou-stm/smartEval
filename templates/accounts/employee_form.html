@@ -1,0 +1,93 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ action }} un employé{% endblock %}
+{% block page_title %}{{ action }} un employé{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-person-gear me-2 text-primary"></i>{{ action }} un employé
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-600">Nom d'utilisateur <span class="text-danger">*</span></label>
+              {{ form.username }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-600">Prénom</label>
+              {{ form.first_name }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-600">Nom</label>
+              {{ form.last_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Email</label>
+              {{ form.email }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">ID Employé</label>
+              {{ form.employee_id }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Poste</label>
+              {{ form.job_title }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Département</label>
+              {{ form.department }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Classe d'activité</label>
+              {{ form.class_of_business }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Téléphone</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Manager direct (N-1)</label>
+              {{ form.line_manager }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Niveau hiérarchique</label>
+              {{ form.manager_level }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Date d'embauche</label>
+              {{ form.date_hired }}
+            </div>
+            {% if not employee %}
+            <div class="col-md-6">
+              <label class="form-label fw-600">Mot de passe <span class="text-danger">*</span></label>
+              {{ form.password1 }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Confirmer mot de passe <span class="text-danger">*</span></label>
+              {{ form.password2 }}
+            </div>
+            {% endif %}
+          </div>
+          {% if form.errors %}
+          <div class="alert alert-danger mt-3">
+            {% for field, errors in form.errors.items %}
+              {% for error in errors %}<div>{{ field }}: {{ error }}</div>{% endfor %}
+            {% endfor %}
+          </div>
+          {% endif %}
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4 fw-600">
+              <i class="bi bi-save me-2"></i>Sauvegarder
+            </button>
+            <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

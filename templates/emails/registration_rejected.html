@@ -1,0 +1,28 @@
+{% extends 'emails/base_email.html' %}
+{% block subject %}Votre demande d'accès SmartEval{% endblock %}
+
+{% block body %}
+<p style="margin:0 0 8px;color:#374151;font-size:0.9rem;">Bonjour <strong>{{ first_name }}</strong>,</p>
+<p style="margin:0 0 24px;color:#374151;font-size:0.9rem;line-height:1.7;">
+  Après examen de votre demande d'accès à <strong>SmartEval</strong>, nous ne sommes pas en mesure
+  de l'approuver pour le moment.
+</p>
+
+<table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
+  <tr>
+    <td style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:18px 22px;">
+      <p style="margin:0 0 8px;color:#991b1b;font-size:0.825rem;font-weight:700;">Motif communiqué :</p>
+      <p style="margin:0;color:#7f1d1d;font-size:0.875rem;line-height:1.6;">{{ reason }}</p>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0 0 16px;color:#374151;font-size:0.875rem;line-height:1.7;">
+  Si vous pensez qu'il s'agit d'une erreur ou si vous souhaitez plus d'informations,
+  n'hésitez pas à contacter directement votre responsable RH ou votre administrateur.
+</p>
+
+<p style="margin:0;color:#94a3b8;font-size:0.8rem;border-top:1px solid #f1f5f9;padding-top:18px;">
+  Cordialement,<br><strong>L'équipe SmartEval</strong>
+</p>
+{% endblock %}

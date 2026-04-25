@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block subject %}SmartEval{% endblock %}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f1f5f9;font-family:'Segoe UI',Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:40px 0;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background:linear-gradient(135deg,#1a56db,#1e429f);border-radius:16px 16px 0 0;padding:36px 40px;text-align:center;">
+              <div style="font-size:2rem;margin-bottom:8px;">📊</div>
+              <div style="color:#ffffff;font-size:1.5rem;font-weight:700;letter-spacing:-0.5px;">SmartEval</div>
+              <div style="color:rgba(255,255,255,0.7);font-size:0.8rem;margin-top:4px;">Plateforme d'évaluation de performance</div>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="background:#ffffff;padding:40px;border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0;">
+              {% block body %}{% endblock %}
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background:#f8fafc;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 16px 16px;padding:24px 40px;text-align:center;">
+              <p style="margin:0;color:#94a3b8;font-size:0.75rem;line-height:1.6;">
+                Cet email a été envoyé automatiquement par <strong>SmartEval</strong>.<br>
+                Merci de ne pas répondre directement à ce message.
+              </p>
+              <p style="margin:12px 0 0;color:#cbd5e1;font-size:0.7rem;">
+                © 2025 SmartEval — Tous droits réservés
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

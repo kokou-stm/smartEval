@@ -1,0 +1,80 @@
+{% extends 'base/base.html' %}
+
+{% block auth_content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background:linear-gradient(135deg,#1e293b 0%,#1a56db 100%);">
+  <div class="card shadow-lg text-center" style="width:480px;border-radius:16px;overflow:hidden;">
+
+    <!-- En-tête -->
+    <div class="px-5 py-4" style="background:linear-gradient(135deg,#1a56db,#1e429f);">
+      <div style="width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.15);
+                  display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+        <i class="bi bi-envelope-check-fill text-white" style="font-size:2rem;"></i>
+      </div>
+      <h4 class="text-white fw-700 mb-1">Demande envoyée !</h4>
+      <p class="text-white-50 mb-0" style="font-size:.85rem;">SmartEval</p>
+    </div>
+
+    <!-- Corps -->
+    <div class="card-body px-5 py-4">
+
+      <!-- Message principal -->
+      <div class="mb-4">
+        <p style="font-size:1rem;color:#1e293b;font-weight:600;margin-bottom:8px;">
+          Bonjour <strong>{{ first_name }}</strong> 👋
+        </p>
+        <p style="font-size:.9rem;color:#4b5563;line-height:1.7;margin:0;">
+          Votre demande d'accès a bien été enregistrée.<br>
+          Vous recevrez un <strong>email de confirmation</strong> dès que votre compte aura été examiné et approuvé par un administrateur.
+        </p>
+      </div>
+
+      <!-- Info email -->
+      <div class="mb-4 p-3 rounded-3" style="background:#eff6ff;border:1px solid #bfdbfe;">
+        <div class="d-flex align-items-center gap-3">
+          <div style="width:40px;height:40px;border-radius:50%;background:#1a56db;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="bi bi-envelope text-white"></i>
+          </div>
+          <div class="text-start">
+            <div style="font-size:.78rem;color:#1e40af;font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Email de notification envoyé à</div>
+            <div style="font-size:.9rem;color:#1e293b;font-weight:600;">{{ email }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Étapes -->
+      <div class="mb-4" style="background:#f8fafc;border-radius:10px;padding:16px 20px;text-align:left;">
+        <p style="font-size:.78rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px;">Prochaines étapes</p>
+
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <div style="width:28px;height:28px;border-radius:50%;background:#1a56db;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+            <span style="color:#fff;font-size:.7rem;font-weight:700;">1</span>
+          </div>
+          <div style="font-size:.85rem;color:#374151;line-height:1.5;">Un administrateur examine votre demande</div>
+        </div>
+
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <div style="width:28px;height:28px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+            <span style="color:#64748b;font-size:.7rem;font-weight:700;">2</span>
+          </div>
+          <div style="font-size:.85rem;color:#64748b;line-height:1.5;">Un rôle et un manager vous sont attribués</div>
+        </div>
+
+        <div class="d-flex align-items-start gap-3">
+          <div style="width:28px;height:28px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+            <span style="color:#64748b;font-size:.7rem;font-weight:700;">3</span>
+          </div>
+          <div style="font-size:.85rem;color:#64748b;line-height:1.5;">Vous recevez un email avec votre accès et un bouton de connexion</div>
+        </div>
+      </div>
+
+      <a href="{% url 'login' %}" class="btn btn-outline-primary w-100 fw-600" style="border-radius:8px;">
+        <i class="bi bi-arrow-left me-2"></i>Retour à la page de connexion
+      </a>
+    </div>
+
+    <div class="py-3" style="background:#f8fafc;border-top:1px solid #e2e8f0;">
+      <small class="text-muted">© 2025 SmartEval — Évaluation intelligente des performances</small>
+    </div>
+  </div>
+</div>
+{% endblock %}

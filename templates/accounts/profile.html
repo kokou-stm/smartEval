@@ -1,0 +1,89 @@
+{% extends 'base/base.html' %}
+{% block title %}Mon profil{% endblock %}
+{% block page_title %}Mon profil{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body py-5">
+        {% if user.avatar %}
+        <img src="{{ user.avatar.url }}" class="rounded-circle mb-3" width="100" height="100" style="object-fit:cover;">
+        {% else %}
+        <div class="avatar-circle mx-auto mb-3" style="width:80px;height:80px;font-size:2rem;">
+          {{ user.first_name|first }}{{ user.last_name|first }}
+        </div>
+        {% endif %}
+        <h5 class="fw-700">{{ user.get_full_name }}</h5>
+        <p class="text-muted mb-1">{{ user.job_title|default:"Poste non défini" }}</p>
+        <p class="text-muted" style="font-size:.825rem;">{{ user.department|default:"Département non défini" }}</p>
+        <span class="badge bg-primary rounded-pill px-3">{{ user.get_manager_level_display }}</span>
+        <div class="mt-3 pt-3 border-top">
+          <div class="d-flex justify-content-between mb-2" style="font-size:.825rem;">
+            <span class="text-muted">Email</span>
+            <span class="fw-500">{{ user.email }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2" style="font-size:.825rem;">
+            <span class="text-muted">Manager</span>
+            <span class="fw-500">{{ user.line_manager|default:"—" }}</span>
+          </div>
+          <div class="d-flex justify-content-between" style="font-size:.825rem;">
+            <span class="text-muted">Date d'embauche</span>
+            <span class="fw-500">{{ user.date_hired|date:"d/m/Y"|default:"—" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-pencil me-2 text-primary"></i>Modifier mon profil
+      </div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-600">Prénom</label>
+              {{ form.first_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Nom</label>
+              {{ form.last_name }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-600">Email</label>
+              {{ form.email }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Téléphone</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Poste</label>
+              {{ form.job_title }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Classe d'activité</label>
+              {{ form.class_of_business }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600">Photo de profil</label>
+              {{ form.avatar }}
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4 fw-600">
+              <i class="bi bi-save me-2"></i>Sauvegarder
+            </button>
+            <a href="{% url 'change_password' %}" class="btn btn-outline-secondary">
+              <i class="bi bi-key me-2"></i>Changer mot de passe
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

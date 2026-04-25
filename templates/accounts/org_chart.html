@@ -1,0 +1,36 @@
+{% extends 'base/base.html' %}
+{% block title %}Organigramme{% endblock %}
+{% block page_title %}Organigramme{% endblock %}
+
+{% block extra_css %}
+<style>
+.org-node {
+  border: 2px solid #e2e8f0; border-radius: 12px; padding: 12px 16px;
+  background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  min-width: 180px; text-align: center; display: inline-block;
+  transition: box-shadow .2s;
+}
+.org-node:hover { box-shadow: 0 4px 16px rgba(26,86,219,.15); }
+.org-tree { overflow-x: auto; padding: 2rem; }
+.org-level { display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem; flex-wrap: wrap; }
+.level-badge { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header py-3 px-4">
+    <i class="bi bi-diagram-3 me-2 text-primary"></i>Structure organisationnelle
+  </div>
+  <div class="card-body org-tree">
+    {% for employee in top_level_employees %}
+    {% include 'accounts/_org_node.html' with employee=employee depth=0 %}
+    {% empty %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-diagram-3" style="font-size:3rem;color:#cbd5e1;"></i>
+      <p class="mt-2">Aucun employé dans l'organigramme.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

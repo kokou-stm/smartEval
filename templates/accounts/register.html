@@ -1,0 +1,76 @@
+{% extends 'base/base.html' %}
+
+{% block auth_content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center py-5" style="background:linear-gradient(135deg,#1e293b 0%,#1a56db 100%);">
+  <div class="card shadow-lg" style="width:500px;border-radius:16px;overflow:hidden;">
+    <div class="card-body p-0">
+      <div class="px-5 py-4 text-center" style="background:linear-gradient(135deg,#1a56db,#1e429f);">
+        <i class="bi bi-person-plus-fill text-white" style="font-size:2.5rem;"></i>
+        <h4 class="text-white fw-700 mt-2 mb-0">Demande d'accès</h4>
+        <p class="text-white-50 mb-0" style="font-size:.825rem;">Votre demande sera examinée par un administrateur</p>
+      </div>
+      <div class="p-4">
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 rounded-3" style="font-size:.875rem;">
+          {{ form.non_field_errors.0 }}
+        </div>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label fw-600" style="font-size:.875rem;">Prénom <span class="text-danger">*</span></label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}<div class="text-danger" style="font-size:.78rem;">{{ form.first_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-600" style="font-size:.875rem;">Nom <span class="text-danger">*</span></label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}<div class="text-danger" style="font-size:.78rem;">{{ form.last_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-600" style="font-size:.875rem;">Email professionnel <span class="text-danger">*</span></label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="text-danger" style="font-size:.78rem;">{{ form.email.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-600" style="font-size:.875rem;">Téléphone</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-600" style="font-size:.875rem;">Département</label>
+              {{ form.department }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-600" style="font-size:.875rem;">Poste</label>
+              {{ form.job_title }}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-600" style="font-size:.875rem;">Mot de passe <span class="text-danger">*</span></label>
+              {{ form.password1 }}
+              {% if form.password1.errors %}<div class="text-danger" style="font-size:.78rem;">{{ form.password1.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-600" style="font-size:.875rem;">Confirmer <span class="text-danger">*</span></label>
+              {{ form.password2 }}
+              {% if form.password2.errors %}<div class="text-danger" style="font-size:.78rem;">{{ form.password2.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="mt-3 p-3 rounded-3" style="background:#eff6ff;border:1px solid #bfdbfe;font-size:.8rem;color:#1e40af;">
+            <i class="bi bi-info-circle me-2"></i>
+            Après soumission, un administrateur examinera votre demande et vous attribuera un rôle. Vous serez notifié par email.
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-600 mt-3" style="border-radius:8px;">
+            <i class="bi bi-send me-2"></i>Envoyer ma demande
+          </button>
+        </form>
+        <div class="text-center mt-3" style="font-size:.875rem;">
+          Déjà un compte ? <a href="{% url 'login' %}" class="text-primary fw-600">Se connecter</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,203 @@
+{% extends 'base/base.html' %}
+{% block title %}Tableau de bord BI{% endblock %}
+{% block page_title %}Tableau de bord Analytique{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#1a56db,#1e429f);">
+      <div class="stat-value">{{ total_evaluations }}</div>
+      <div class="stat-label">Total évaluations</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669);">
+      <div class="stat-value">{{ approved_count }}</div>
+      <div class="stat-label">Approuvées</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
+      <div class="stat-value">{{ pending_count }}</div>
+      <div class="stat-label">En attente</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);">
+      <div class="stat-value">
+        {% if total_evaluations > 0 %}{{ approved_count|floatformat:0 }}%{% else %}—{% endif %}
+      </div>
+      <div class="stat-label">Taux d'approbation</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-pie-chart me-2 text-primary"></i>Répartition par statut
+      </div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="statusChart" style="max-height:280px;"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-bar-chart me-2 text-success"></i>Notes globales
+      </div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="ratingChart" style="max-height:280px;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-0">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-list-stars me-2 text-warning"></i>Performance par catégorie d'objectif
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead style="background:#f8fafc;">
+              <tr>
+                <th class="ps-4 py-3" style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Catégorie</th>
+                <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Nb objectifs</th>
+                <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Score moyen</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cat in goals_by_category %}
+              <tr>
+                <td class="ps-4 py-3 fw-500">{{ cat.category }}</td>
+                <td class="py-3">{{ cat.total }}</td>
+                <td class="py-3">
+                  {% if cat.avg_score %}
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height:6px;">
+                      <div class="progress-bar bg-primary" style="width:{{ cat.avg_score }}%"></div>
+                    </div>
+                    <span style="font-size:.8rem;font-weight:600;">{{ cat.avg_score|floatformat:1 }}%</span>
+                  </div>
+                  {% else %}<span class="text-muted">—</span>{% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-center py-4 text-muted">Aucune donnée</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header py-3 px-4">
+        <i class="bi bi-building me-2 text-info"></i>Performance par département
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead style="background:#f8fafc;">
+              <tr>
+                <th class="ps-4 py-3" style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Département</th>
+                <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Évaluations</th>
+                <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Approuvées</th>
+                <th style="font-size:.8rem;color:#64748b;font-weight:600;text-transform:uppercase;">Taux</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for dept in department_data %}
+              <tr>
+                <td class="ps-4 py-3 fw-500">{{ dept.name }}</td>
+                <td class="py-3">{{ dept.total }}</td>
+                <td class="py-3">{{ dept.approved }}</td>
+                <td class="py-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height:6px;">
+                      <div class="progress-bar
+                        {% if dept.rate >= 80 %}bg-success{% elif dept.rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                        style="width:{{ dept.rate }}%"></div>
+                    </div>
+                    <span style="font-size:.8rem;font-weight:600;">{{ dept.rate }}%</span>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-center py-4 text-muted">Aucun département</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const STATUS_LABELS = {
+  'draft': 'Brouillon', 'submitted': 'Soumis',
+  'reviewed_n1': 'Validé N-1', 'reviewed_n2': 'Validé N-2',
+  'approved': 'Approuvé', 'rejected': 'Refusé'
+};
+const RATING_LABELS = {
+  'exceptional': 'Exceptionnel', 'exceeds': 'Dépasse', 'meets': 'Atteint',
+  'partial': 'Partiel', 'below': 'En dessous'
+};
+
+// Status chart
+fetch("{% url 'chart_status_json' %}")
+  .then(r => r.json())
+  .then(data => {
+    new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: {
+        labels: data.labels.map(l => STATUS_LABELS[l] || l),
+        datasets: [{
+          data: data.data,
+          backgroundColor: ['#94a3b8', '#fbbf24', '#60a5fa', '#818cf8', '#34d399', '#f87171'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } } },
+        cutout: '65%'
+      }
+    });
+  });
+
+// Rating chart
+fetch("{% url 'chart_rating_json' %}")
+  .then(r => r.json())
+  .then(data => {
+    new Chart(document.getElementById('ratingChart'), {
+      type: 'bar',
+      data: {
+        labels: data.labels.map(l => RATING_LABELS[l] || l),
+        datasets: [{
+          label: 'Nombre',
+          data: data.data,
+          backgroundColor: '#1a56db',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}
